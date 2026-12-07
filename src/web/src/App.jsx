@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import "./App.css";
+import { getContentDescription, LANGUAGES, translations } from "./i18n.js";
 
 const API_URL = "http://localhost:3001/api";
 const AVATARS = [
@@ -13,7 +14,7 @@ function App() {
   const [contents, setContents] = useState([]);
   const [selected, setSelected] = useState(null);
   const [search, setSearch] = useState("");
-  const [active, setActive] = useState("Início");
+  const [active, setActive] = useState("home");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [myList, setMyList] = useState([]);
@@ -24,15 +25,35 @@ function App() {
   const [authPassword, setAuthPassword] = useState("");
   const [authAvatar, setAuthAvatar] = useState(AVATARS[0]);
   const [authError, setAuthError] = useState("");
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [language, setLanguage] = useState(() => {
+    const savedLanguage = localStorage.getItem("fulu-language");
+    return translations[savedLanguage] ? savedLanguage : "pt";
+  });
+  const [subtitleLanguage, setSubtitleLanguage] = useState(() => {
+    const savedLanguage = localStorage.getItem("fulu-subtitle-language");
+    return translations[savedLanguage] ? savedLanguage : "pt";
+  });
+  const t = (key) => translations[language][key] || translations.pt[key] || key;
+
+  useEffect(() => {
+    localStorage.setItem("fulu-language", language);
+    document.documentElement.lang = language;
+    document.documentElement.dir = language === "ar" ? "rtl" : "ltr";
+  }, [language]);
+
+  useEffect(() => {
+    localStorage.setItem("fulu-subtitle-language", subtitleLanguage);
+  }, [subtitleLanguage]);
 
   useEffect(() => {
     const load = async () => {
       try {
         const response = await fetch(`${API_URL}/content?limit=100`);
-        if (!response.ok) throw new Error("Falha ao carregar catálogo");
+        if (!response.ok) throw new Error("catalogError");
         setContents(await response.json());
-      } catch (requestError) {
-        setError(requestError.message);
+      } catch {
+        setError("catalogError");
       } finally {
         setLoading(false);
       }
@@ -73,7 +94,7 @@ function App() {
         method: saved ? "DELETE" : "PUT",
         headers: { Authorization: `Bearer ${token}` },
       });
-      if (!response.ok) throw new Error("Não foi possível atualizar Minha Lista");
+      if (!response.ok) throw new Error(t("updateListError"));
       setMyList((current) => saved ? current.filter((item) => item.id !== content.id) : [...current, content]);
     } catch (requestError) {
       setError(requestError.message);
@@ -116,25 +137,25 @@ function App() {
     setSessionUser(null);
     setMyList([]);
     setAuthOpen(false);
-    setActive("Início");
+    setActive("home");
   };
 
   const filtered = useMemo(() => {
     const term = search.trim().toLowerCase();
     let result = contents;
     if (term) result = result.filter((item) => item.title.toLowerCase().includes(term));
-    else if (active === "Filmes") result = result.filter((item) => item.type === "MOVIE");
-    else if (active === "Séries") result = result.filter((item) => item.type === "SERIES");
-    else if (active === "Canais") result = result.filter((item) => item.type === "TV_CHANNEL");
-    else if (active === "Minha Lista") result = myList;
-    else if (active === "Em alta") result = contents.slice(0, 6);
+    else if (active === "movies") result = result.filter((item) => item.type === "MOVIE");
+    else if (active === "series") result = result.filter((item) => item.type === "SERIES");
+    else if (active === "channels") result = result.filter((item) => item.type === "TV_CHANNEL");
+    else if (active === "myList") result = myList;
+    else if (active === "popular") result = contents.slice(0, 6);
     return result;
   }, [contents, search, active, myList]);
 
   const featured = contents.find((item) => item.featured) || contents[0];
 
   const navItems = [
-    ["Início", "⌂"], ["Filmes", "▶"], ["Séries", "▦"], ["Canais", "◉"], ["Minha Lista", "＋"], ["Usuário", "○"],
+    ["home", "⌂"], ["movies", "▶"], ["series", "▦"], ["channels", "◉"], ["myList", "＋"], ["settings", "⚙"], ["user", "○"],
   ];
 
   const openCatalog = (destination) => {
@@ -144,12 +165,12 @@ function App() {
 
   const Section = ({ title, destination, items }) => (
     <section className="content-section">
-      <div className="section-heading"><h2>{title}</h2><button onClick={() => openCatalog(destination || title)}>Ver mais</button></div>
+      <div className="section-heading"><h2>{t(title)}</h2><button onClick={() => openCatalog(destination || title)}>{t("viewMore")}</button></div>
       <div className="card-row">
         {items.map((item) => (
           <article className="content-card" key={item.id} style={{ "--backdrop": `url("${item.backdropUrl}")` }} onClick={() => setSelected(item)}>
             <img src={item.posterUrl} alt={item.title} />
-            <div className="card-overlay"><span>{item.title}</span><button aria-label={`Adicionar ${item.title}`} onClick={(event) => { event.stopPropagation(); toggleList(item); }}>{myList.some((saved) => saved.id === item.id) ? "✓" : "+"}</button></div>
+            <div className="card-overlay"><span>{item.title}</span><button aria-label={`${t("addToMyList")} ${item.title}`} onClick={(event) => { event.stopPropagation(); toggleList(item); }}>{myList.some((saved) => saved.id === item.id) ? "✓" : "+"}</button></div>
           </article>
         ))}
       </div>
@@ -157,16 +178,16 @@ function App() {
   );
 
   return (
-    <div className="app-shell">
+    <div className="app-shell" lang={language} dir={language === "ar" ? "rtl" : "ltr"}>
       <aside className="sidebar">
-        <button className="brand" onClick={() => setActive("Início")} aria-label="Fulu início">
+        <button className="brand" onClick={() => setActive("home")} aria-label={`Fulu ${t("home")}`}>
           <img src="/fulu-icon.png" alt="" />
           <strong>Fulu</strong>
         </button>
         <nav>
-          {navItems.map(([label, icon]) => (
-            <button key={label} className={active === label ? "active" : ""} onClick={() => label === "Usuário" ? setAuthOpen(true) : setActive(label)}>
-              <span>{icon}</span><b>{label}</b>
+          {navItems.map(([key, icon]) => (
+            <button key={key} className={active === key ? "active" : ""} aria-label={t(key)} title={t(key)} onClick={() => key === "user" ? setAuthOpen(true) : key === "settings" ? setSettingsOpen(true) : setActive(key)}>
+              <span>{icon}</span><b>{t(key)}</b>
             </button>
           ))}
         </nav>
@@ -176,46 +197,47 @@ function App() {
         <header className="topbar">
           <label className="search-box">
             <span>⌕</span>
-            <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Buscar filmes, séries ou canais" />
+            <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder={t("searchPlaceholder")} />
           </label>
+          <button className="settings-button" aria-label={t("settings")} title={t("settings")} onClick={() => setSettingsOpen(true)}>⚙</button>
           <button className="profile" onClick={() => setAuthOpen(true)}>
             <img src={sessionUser?.avatarUrl || "/fulu-icon.png"} alt="" />
-            <span>{sessionUser?.name || "Visitante"}</span>
+            <span>{sessionUser?.name || t("guest")}</span>
           </button>
         </header>
 
-        {loading && <div className="status">Carregando catálogo...</div>}
-        {error && <div className="status error">{error}. Verifique se a API está em execução.</div>}
+        {loading && <div className="status">{t("loadingCatalog")}</div>}
+        {error && <div className="status error">{t(error)}. {t("apiError")}</div>}
 
         {!loading && !error && (
           <>
-            {search || active !== "Início" ? (
+            {search || active !== "home" ? (
               <section className="results">
-                <h1>{search ? `Resultados para "${search}"` : active}</h1>
+                <h1>{search ? `${t("resultsFor")} "${search}"` : t(active === "popular" ? "popular" : active)}</h1>
                 {filtered.length ? <div className="results-grid">{filtered.map((item) => (
                   <article className="content-card grid-card" key={item.id} style={{ "--backdrop": `url("${item.backdropUrl}")` }} onClick={() => setSelected(item)}>
                     <img src={item.posterUrl} alt={item.title} />
                     <div className="card-overlay"><span>{item.title}</span></div>
                   </article>
-                ))}</div> : <div className="empty">Nenhum título encontrado.</div>}
+                ))}</div> : <div className="empty">{t("noTitle")}</div>}
               </section>
             ) : featured ? (
               <>
                 <section className="hero" style={{ backgroundImage: `linear-gradient(90deg, rgba(9,11,14,.98) 0%, rgba(9,11,14,.55) 48%, rgba(9,11,14,.05) 100%), url(${featured.backdropUrl})` }}>
                   <div className="hero-content">
-                    <span className="original">Fulu original</span>
+                    <span className="original">{t("original")}</span>
                     <h1>{featured.title}</h1>
                     <div className="meta"><strong>{featured.year}</strong><span>{featured.rating}</span><span>{featured.duration}</span></div>
-                    <p>{featured.description}</p>
-                    <div className="actions"><button className="play" onClick={() => setSelected(featured)}>▶ Assistir</button><button className="add" onClick={() => toggleList(featured)}>＋ Minha lista</button></div>
+                    <p>{getContentDescription(featured, language)}</p>
+                    <div className="actions"><button className="play" onClick={() => setSelected(featured)}>▶ {t("watch")}</button><button className="add" onClick={() => toggleList(featured)}>＋ {t("addList")}</button></div>
                   </div>
                 </section>
-                <Section title="Em alta" destination="Em alta" items={contents.slice(0, 6)} />
-                <Section title="Filmes" destination="Filmes" items={contents.filter((item) => item.type === "MOVIE")} />
-                <Section title="Séries" destination="Séries" items={contents.filter((item) => item.type === "SERIES")} />
-                <Section title="Canais ao vivo" destination="Canais" items={contents.filter((item) => item.type === "TV_CHANNEL")} />
+                <Section title="popular" destination="popular" items={contents.slice(0, 6)} />
+                <Section title="movies" destination="movies" items={contents.filter((item) => item.type === "MOVIE")} />
+                <Section title="series" destination="series" items={contents.filter((item) => item.type === "SERIES")} />
+                <Section title="liveChannels" destination="channels" items={contents.filter((item) => item.type === "TV_CHANNEL")} />
               </>
-            ) : <div className="empty">O catálogo está vazio.</div>}
+            ) : <div className="empty">{t("emptyCatalog")}</div>}
           </>
         )}
       </main>
@@ -225,43 +247,63 @@ function App() {
           <article className="detail-modal" onClick={(event) => event.stopPropagation()}>
             <button className="close" onClick={() => setSelected(null)}>×</button>
             <div className="detail-image" style={{ backgroundImage: `linear-gradient(0deg,#111319 5%,transparent 75%),url(${selected.backdropUrl})` }}>
-              <div className="detail-actions"><button className="play">▶ Assistir</button><button className="round" onClick={() => toggleList(selected)}>{myList.some((item) => item.id === selected.id) ? "✓" : "+"}</button></div>
+              <div className="detail-actions"><button className="play">▶ {t("watch")}</button><button className="round" onClick={() => toggleList(selected)}>{myList.some((item) => item.id === selected.id) ? "✓" : "+"}</button></div>
             </div>
             <div className="detail-info">
               <h1>{selected.title}</h1>
               <div className="meta"><strong>{selected.year}</strong><span>{selected.rating}</span><span>{selected.duration}</span></div>
-              <p>{selected.description}</p>
-              <dl><div><dt>Elenco</dt><dd>{selected.cast?.join(", ") || "Não informado"}</dd></div><div><dt>Gêneros</dt><dd>{selected.categories?.map((item) => item.name).join(", ") || "Fulu"}</dd></div></dl>
+              <p>{getContentDescription(selected, language)}</p>
+              <dl><div><dt>{t("cast")}</dt><dd>{selected.cast?.join(", ") || t("notProvided")}</dd></div><div><dt>{t("genres")}</dt><dd>{selected.categories?.map((item) => item.name).join(", ") || "Fulu"}</dd></div></dl>
             </div>
           </article>
+        </div>
+      )}
+
+      {settingsOpen && (
+        <div className="modal-backdrop" onClick={() => setSettingsOpen(false)}>
+          <section className="auth-modal settings-modal" aria-labelledby="settings-title" onClick={(event) => event.stopPropagation()}>
+            <button className="close" aria-label={t("close")} onClick={() => setSettingsOpen(false)}>×</button>
+            <h1 id="settings-title">{t("settingsTitle")}</h1>
+            <label>{t("siteLanguage")}
+              <select value={language} onChange={(event) => setLanguage(event.target.value)}>
+                {LANGUAGES.map(({ code, label }) => <option key={code} value={code}>{label}</option>)}
+              </select>
+            </label>
+            <label>{t("subtitleLanguage")}
+              <select value={subtitleLanguage} onChange={(event) => setSubtitleLanguage(event.target.value)}>
+                {LANGUAGES.map(({ code, label }) => <option key={code} value={code}>{label}</option>)}
+              </select>
+            </label>
+            <p className="settings-note">{t("subtitleHelp")}</p>
+          </section>
         </div>
       )}
 
       {authOpen && (
         <div className="modal-backdrop" onClick={() => setAuthOpen(false)}>
           <section className="auth-modal" onClick={(event) => event.stopPropagation()}>
-            <button className="close" onClick={() => setAuthOpen(false)}>×</button>
+            <button className="close" aria-label={t("close")} onClick={() => setAuthOpen(false)}>×</button>
             {sessionUser ? (
               <div className="account-view">
                 <img className="account-avatar" src={sessionUser.avatarUrl || "/fulu-icon.png"} alt={sessionUser.name} />
-                <span>Conta Fulu</span>
+                <span>{t("account")}</span>
                 <h1>{sessionUser.name}</h1>
-                <p>{myList.length} {myList.length === 1 ? "item" : "itens"} em Minha Lista</p>
-                <button className="logout-button" onClick={logout}>Sair da conta</button>
+                <p>{myList.length} {myList.length === 1 ? t("item") : t("items")} {t("inMyList")}</p>
+                <button className="logout-button" onClick={logout}>{t("logout")}</button>
               </div>
             ) : (
               <>
                 <div className="auth-brand"><img src="/fulu-icon.png" alt="" /><strong>Fulu</strong></div>
                 <div className="auth-tabs">
-                  <button className={authMode === "login" ? "active" : ""} onClick={() => { setAuthMode("login"); setAuthError(""); }}>Entrar</button>
-                  <button className={authMode === "register" ? "active" : ""} onClick={() => { setAuthMode("register"); setAuthError(""); }}>Criar conta</button>
+                  <button className={authMode === "login" ? "active" : ""} onClick={() => { setAuthMode("login"); setAuthError(""); }}>{t("login")}</button>
+                  <button className={authMode === "register" ? "active" : ""} onClick={() => { setAuthMode("register"); setAuthError(""); }}>{t("createAccount")}</button>
                 </div>
                 <form onSubmit={submitAuth}>
-                  <label>Nome de usuário<input value={authName} onChange={(event) => setAuthName(event.target.value)} autoComplete="username" required minLength={2} maxLength={30} /></label>
-                  <label>Senha<input type="password" value={authPassword} onChange={(event) => setAuthPassword(event.target.value)} autoComplete={authMode === "register" ? "new-password" : "current-password"} required minLength={4} /></label>
+                  <label>{t("username")}<input value={authName} onChange={(event) => setAuthName(event.target.value)} autoComplete="username" required minLength={2} maxLength={30} /></label>
+                  <label>{t("password")}<input type="password" value={authPassword} onChange={(event) => setAuthPassword(event.target.value)} autoComplete={authMode === "register" ? "new-password" : "current-password"} required minLength={4} /></label>
                   {authMode === "register" && (
                     <fieldset>
-                      <legend>Escolha sua foto</legend>
+                      <legend>{t("choosePhoto")}</legend>
                       <div className="avatar-grid">
                         {AVATARS.map((avatar) => (
                           <button type="button" key={avatar} className={authAvatar === avatar ? "selected" : ""} onClick={() => setAuthAvatar(avatar)}>
@@ -272,7 +314,7 @@ function App() {
                     </fieldset>
                   )}
                   {authError && <div className="auth-error">{authError}</div>}
-                  <button className="auth-submit" type="submit">{authMode === "register" ? "Criar conta" : "Entrar"}</button>
+                  <button className="auth-submit" type="submit">{authMode === "register" ? t("createAccount") : t("login")}</button>
                 </form>
               </>
             )}
