@@ -10,6 +10,22 @@ const AVATARS = [
   "/avatars/avatar-4.webp",
 ];
 
+function CatalogSection({ title, destination, items, translate, openCatalog, language, myList, onSelect, onToggleList }) {
+  return (
+    <section className="content-section">
+      <div className="section-heading"><h2>{translate(title)}</h2><button onClick={() => openCatalog(destination || title)}>{translate("viewMore")}</button></div>
+      <div className="card-row">
+        {items.map((item) => (
+          <article className="content-card" key={item.id} style={{ "--backdrop": `url("${item.backdropUrl}")` }} onClick={() => onSelect(item)}>
+            <img src={item.posterUrl} alt={getContentTitle(item, language)} />
+            <div className="card-overlay"><span>{getContentTitle(item, language)}</span><button aria-label={`${translate("addToMyList")} ${getContentTitle(item, language)}`} onClick={(event) => { event.stopPropagation(); onToggleList(item); }}>{myList.some((saved) => saved.id === item.id) ? "✓" : "+"}</button></div>
+          </article>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 function App() {
   const [contents, setContents] = useState([]);
   const [selected, setSelected] = useState(null);
@@ -169,20 +185,6 @@ function App() {
     setActive(destination);
   };
 
-  const Section = ({ title, destination, items }) => (
-    <section className="content-section">
-      <div className="section-heading"><h2>{t(title)}</h2><button onClick={() => openCatalog(destination || title)}>{t("viewMore")}</button></div>
-      <div className="card-row">
-        {items.map((item) => (
-          <article className="content-card" key={item.id} style={{ "--backdrop": `url("${item.backdropUrl}")` }} onClick={() => setSelected(item)}>
-            <img src={item.posterUrl} alt={getContentTitle(item, language)} />
-            <div className="card-overlay"><span>{getContentTitle(item, language)}</span><button aria-label={`${t("addToMyList")} ${getContentTitle(item, language)}`} onClick={(event) => { event.stopPropagation(); toggleList(item); }}>{myList.some((saved) => saved.id === item.id) ? "✓" : "+"}</button></div>
-          </article>
-        ))}
-      </div>
-    </section>
-  );
-
   return (
     <div className="app-shell" lang={language} dir={language === "ar" ? "rtl" : "ltr"}>
       <aside className="sidebar">
@@ -238,10 +240,10 @@ function App() {
                     <div className="actions"><button className="play" onClick={() => setSelected(featured)}>▶ {t("watch")}</button><button className="add" onClick={() => toggleList(featured)}><span className="add-icon" aria-hidden="true">＋</span><span>{t("addList")}</span></button></div>
                   </div>
                 </section>
-                <Section title="popular" destination="popular" items={contents.slice(0, 6)} />
-                <Section title="movies" destination="movies" items={contents.filter((item) => item.type === "MOVIE")} />
-                <Section title="series" destination="series" items={contents.filter((item) => item.type === "SERIES")} />
-                <Section title="liveChannels" destination="channels" items={contents.filter((item) => item.type === "TV_CHANNEL")} />
+                <CatalogSection title="popular" destination="popular" items={contents.slice(0, 6)} translate={t} openCatalog={openCatalog} language={language} myList={myList} onSelect={setSelected} onToggleList={toggleList} />
+                <CatalogSection title="movies" destination="movies" items={contents.filter((item) => item.type === "MOVIE")} translate={t} openCatalog={openCatalog} language={language} myList={myList} onSelect={setSelected} onToggleList={toggleList} />
+                <CatalogSection title="series" destination="series" items={contents.filter((item) => item.type === "SERIES")} translate={t} openCatalog={openCatalog} language={language} myList={myList} onSelect={setSelected} onToggleList={toggleList} />
+                <CatalogSection title="liveChannels" destination="channels" items={contents.filter((item) => item.type === "TV_CHANNEL")} translate={t} openCatalog={openCatalog} language={language} myList={myList} onSelect={setSelected} onToggleList={toggleList} />
               </>
             ) : <div className="empty">{t("emptyCatalog")}</div>}
           </>

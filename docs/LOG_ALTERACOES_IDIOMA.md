@@ -73,6 +73,20 @@ Data: 7 de dezembro de 2026
 
 > Tem bugs, o API parou de funcionar, concerte e continue documentando os bugs como esse em um novo commit.
 
+## Atualização: Preservar a Rolagem ao Adicionar à Lista
+
+Data: 7 de dezembro de 2026
+
+- Bug reproduzido: adicionar um título em uma seção mais abaixo fazia a home voltar para o início.
+- Causa: `CatalogSection` era declarado dentro de `App`, criando um novo tipo de componente a cada renderização. A atualização de `myList` desmontava e montava novamente as seções, perdendo o estado do DOM e a posição de rolagem.
+- Correção: movido `CatalogSection` para o escopo do módulo e passados explicitamente os dados e callbacks necessários. A reconciliação agora atualiza o botão sem remontar a seção.
+- Validação no navegador: clique no botão de um canal na última seção com a chamada de lista interceptada; a rolagem permaneceu em 1366 px antes e depois. A recarga seguinte restaurou o estado real, sem persistir alterações de teste.
+- O lint deixou de apontar os quatro avisos `react(static-components)` correspondentes às seções aninhadas.
+
+### Prompt Original desta Correção
+
+> Toda vez que eu clico para adicionar para "Minha lista" com o "+" em um filme que se localiza mais pra baixo, a página volta para os títulos em alta, ao invés de ficar onde estava com o scroll do site, mude para ficar onde o usuário está olhando.
+
 ## Prompt Original
 
 > Como um desenvolvedor de sites profissional, programador experiente, coloque um botão nas configurações que muda o idioma do site inteiro, incluindo as legendas de cada filme, com as opções Alemão, Inglês, Italiano, Polonês, Turco, Árabe.
