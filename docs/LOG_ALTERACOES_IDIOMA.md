@@ -8,6 +8,8 @@ Data: 7 de dezembro de 2026
 - Adicionada troca de idioma da interface para Português, Alemão, Inglês, Italiano, Polonês, Turco e Árabe.
 - Localizados os rótulos da navegação, busca, catálogo, detalhes, conta, autenticação, estados vazios e mensagens da interface.
 - Localizadas as descrições dos sete filmes do catálogo em Alemão, Inglês, Italiano, Polonês, Turco e Árabe. O texto em Português permanece no seed e é usado como fallback.
+- Localizados os títulos dos filmes e séries do seed nos seis idiomas solicitados e aplicados à busca, cards da home, destaque, atributos acessíveis e ficha de detalhes.
+- Traduzido o título e a descrição de The Walking Dead para os seis idiomas na home e na ficha. O destaque e a descrição atualizam imediatamente ao trocar o idioma.
 - A preferência de idioma do site é salva em `localStorage` e restaurada ao recarregar a página.
 - A preferência de legendas também é salva em `localStorage`; o idioma selecionado é apresentado na tela de configurações.
 - Ativado o sentido de leitura RTL para a interface em árabe e adaptada a navegação móvel para o novo botão.
@@ -16,7 +18,8 @@ Data: 7 de dezembro de 2026
 ## Problemas e Limitações Encontrados
 
 - O catálogo não possui URLs/arquivos de legenda nem modelo de faixas de legenda. Também não há player de vídeo implementado; a ação “Assistir” apenas abre a ficha. Por isso, a preferência de idioma de legendas ainda não consegue carregar ou exibir legendas reais de nenhum filme. A interface informa que ela só será aplicada quando uma faixa estiver disponível.
-- O modelo `Content` em `prisma/schema.prisma` não contém campos de tradução. Títulos, elenco e categorias, além das descrições de séries e canais, continuam no idioma fornecido pelo seed. As descrições dos sete filmes semeados têm traduções mantidas no frontend; novos filmes usam a descrição original até receberem traduções.
+- O modelo `Content` em `prisma/schema.prisma` não contém campos de tradução. Os títulos do catálogo semeado, as sinopses dos filmes e a sinopse de The Walking Dead usam mapas no frontend; outras sinopses de séries/canais, elenco e categorias permanecem no idioma original. Conteúdo novo precisa receber entradas de tradução para ser localizado.
+- Bug corrigido nesta atualização: o destaque usava `featured.title` diretamente e a função de descrições não tinha tradução para The Walking Dead, deixando título e sinopse em português em qualquer idioma. A renderização da home e a ficha agora usam funções de localização por conteúdo.
 - A primeira validação abriu o frontend em `127.0.0.1:5173`, mas a API permite a origem `http://localhost:5173`; o navegador bloqueou a chamada por CORS. A validação foi repetida com `http://localhost:5173` e o catálogo carregou. Não foi necessária alteração de CORS no código.
 - O lint aponta quatro avisos preexistentes `react(static-components)` para as seções `Section` criadas dentro de `App`. Não impedem o build e não foram alteradas nesta tarefa.
 
@@ -25,6 +28,23 @@ Data: 7 de dezembro de 2026
 - `npm run build` em `src/web`: concluído com sucesso.
 - `npm run lint` em `src/web`: concluído, sem erros; quatro avisos preexistentes listados acima.
 - Teste no navegador: a descrição de “Clube da Luta” mudou para alemão ao alterar o idioma; interface RTL e persistência de preferências também foram verificadas.
+- Teste no navegador: título e sinopse de The Walking Dead mudaram na home para inglês, alemão e árabe; a direção RTL também foi confirmada em árabe.
+- Teste no navegador: os sete títulos de filmes da home foram exibidos em alemão; a busca pelo título localizado “The Equalizer” retornou o filme correspondente.
+- Cobertura de The Walking Dead validada em todos os idiomas da interface; Português usa o título original como fallback.
+
+## Atualização: Títulos e Destaque da Home
+
+Data: 7 de dezembro de 2026
+
+- A mensagem do commit associado a este log registra a correção e as verificações realizadas.
+- Arquivos de implementação: `src/web/src/i18n.js` e `src/web/src/App.jsx`.
+- A busca agora considera o título original e o título localizado. Chaves e filtros do catálogo continuam usando os valores originais vindos da API.
+- Nomes de marcas/canais não são traduzidos para preservar suas marcas. Traduções não cadastradas usam o texto original como fallback.
+- Recomendações para as próximas melhorias foram registradas em `docs/LOG_RECOMENDACOES_SITE.md`.
+
+### Prompt Original desta Atualização
+
+> Faltou o título e a descrição do The Walking Dead em home, na página inicial, ela não muda independente de que lingua é escolhida, faça mudar, e também mude os títulos que estão em home, sempre comente nas commits, em um log, falando detalhadamente o que foi mudado toda vez, e agora, faça uma segunda log de recomendações para melhorar o site, e também continue mostrando os prompts que foram usados para gerar cada funcionalidade do site que foi adicionada agora.
 
 ## Prompt Original
 

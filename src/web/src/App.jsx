@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import "./App.css";
-import { getContentDescription, LANGUAGES, translations } from "./i18n.js";
+import { getContentDescription, getContentTitle, LANGUAGES, translations } from "./i18n.js";
 
 const API_URL = "http://localhost:3001/api";
 const AVATARS = [
@@ -143,14 +143,14 @@ function App() {
   const filtered = useMemo(() => {
     const term = search.trim().toLowerCase();
     let result = contents;
-    if (term) result = result.filter((item) => item.title.toLowerCase().includes(term));
+    if (term) result = result.filter((item) => item.title.toLowerCase().includes(term) || getContentTitle(item, language).toLowerCase().includes(term));
     else if (active === "movies") result = result.filter((item) => item.type === "MOVIE");
     else if (active === "series") result = result.filter((item) => item.type === "SERIES");
     else if (active === "channels") result = result.filter((item) => item.type === "TV_CHANNEL");
     else if (active === "myList") result = myList;
     else if (active === "popular") result = contents.slice(0, 6);
     return result;
-  }, [contents, search, active, myList]);
+  }, [contents, search, active, myList, language]);
 
   const featured = contents.find((item) => item.featured) || contents[0];
 
@@ -169,8 +169,8 @@ function App() {
       <div className="card-row">
         {items.map((item) => (
           <article className="content-card" key={item.id} style={{ "--backdrop": `url("${item.backdropUrl}")` }} onClick={() => setSelected(item)}>
-            <img src={item.posterUrl} alt={item.title} />
-            <div className="card-overlay"><span>{item.title}</span><button aria-label={`${t("addToMyList")} ${item.title}`} onClick={(event) => { event.stopPropagation(); toggleList(item); }}>{myList.some((saved) => saved.id === item.id) ? "✓" : "+"}</button></div>
+            <img src={item.posterUrl} alt={getContentTitle(item, language)} />
+            <div className="card-overlay"><span>{getContentTitle(item, language)}</span><button aria-label={`${t("addToMyList")} ${getContentTitle(item, language)}`} onClick={(event) => { event.stopPropagation(); toggleList(item); }}>{myList.some((saved) => saved.id === item.id) ? "✓" : "+"}</button></div>
           </article>
         ))}
       </div>
@@ -216,8 +216,8 @@ function App() {
                 <h1>{search ? `${t("resultsFor")} "${search}"` : t(active === "popular" ? "popular" : active)}</h1>
                 {filtered.length ? <div className="results-grid">{filtered.map((item) => (
                   <article className="content-card grid-card" key={item.id} style={{ "--backdrop": `url("${item.backdropUrl}")` }} onClick={() => setSelected(item)}>
-                    <img src={item.posterUrl} alt={item.title} />
-                    <div className="card-overlay"><span>{item.title}</span></div>
+                    <img src={item.posterUrl} alt={getContentTitle(item, language)} />
+                    <div className="card-overlay"><span>{getContentTitle(item, language)}</span></div>
                   </article>
                 ))}</div> : <div className="empty">{t("noTitle")}</div>}
               </section>
@@ -226,7 +226,7 @@ function App() {
                 <section className="hero" style={{ backgroundImage: `linear-gradient(90deg, rgba(9,11,14,.98) 0%, rgba(9,11,14,.55) 48%, rgba(9,11,14,.05) 100%), url(${featured.backdropUrl})` }}>
                   <div className="hero-content">
                     <span className="original">{t("original")}</span>
-                    <h1>{featured.title}</h1>
+                    <h1>{getContentTitle(featured, language)}</h1>
                     <div className="meta"><strong>{featured.year}</strong><span>{featured.rating}</span><span>{featured.duration}</span></div>
                     <p>{getContentDescription(featured, language)}</p>
                     <div className="actions"><button className="play" onClick={() => setSelected(featured)}>▶ {t("watch")}</button><button className="add" onClick={() => toggleList(featured)}>＋ {t("addList")}</button></div>
@@ -250,7 +250,7 @@ function App() {
               <div className="detail-actions"><button className="play">▶ {t("watch")}</button><button className="round" onClick={() => toggleList(selected)}>{myList.some((item) => item.id === selected.id) ? "✓" : "+"}</button></div>
             </div>
             <div className="detail-info">
-              <h1>{selected.title}</h1>
+              <h1>{getContentTitle(selected, language)}</h1>
               <div className="meta"><strong>{selected.year}</strong><span>{selected.rating}</span><span>{selected.duration}</span></div>
               <p>{getContentDescription(selected, language)}</p>
               <dl><div><dt>{t("cast")}</dt><dd>{selected.cast?.join(", ") || t("notProvided")}</dd></div><div><dt>{t("genres")}</dt><dd>{selected.categories?.map((item) => item.name).join(", ") || "Fulu"}</dd></div></dl>

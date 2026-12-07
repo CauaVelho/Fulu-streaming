@@ -67,8 +67,39 @@ const movieDescriptions = {
   },
 };
 
+const contentTitles = {
+  "O Protetor": { de: "The Equalizer", en: "The Equalizer", it: "The Equalizer", pl: "Bez litości", tr: "Adalet", ar: "المعادل" },
+  "A Morte do Demônio: A Ascensão": { de: "Evil Dead Rise", en: "Evil Dead Rise", it: "La casa - Il risveglio del male", pl: "Martwe zło: Przebudzenie", tr: "Evil Dead Rise", ar: "الموتى الأشرار: الصعود" },
+  "The Walking Dead": { de: "Die wandelnden Toten", en: "The Walking Dead", it: "I morti che camminano", pl: "Żywe trupy", tr: "Yürüyen Ölüler", ar: "الموتى السائرون" },
+  "Cães de Caça": { de: "Bloodhounds", en: "Bloodhounds", it: "Bloodhounds", pl: "Łowcy psów", tr: "Av Köpekleri", ar: "كلاب الصيد" },
+  "Diário de uma Paixão": { de: "Wie ein einziger Tag", en: "The Notebook", it: "Le pagine della nostra vita", pl: "Pamiętnik", tr: "Not Defteri", ar: "دفتر الملاحظات" },
+  "Você": { de: "Du", en: "You", it: "You", pl: "Ty", tr: "You", ar: "أنت" },
+  "O Grande Gatsby": { de: "Der große Gatsby", en: "The Great Gatsby", it: "Il grande Gatsby", pl: "Wielki Gatsby", tr: "Muhteşem Gatsby", ar: "غاتسبي العظيم" },
+  "Psicopata Americano": { de: "American Psycho", en: "American Psycho", it: "American Psycho", pl: "American Psycho", tr: "Amerikan Sapığı", ar: "أمريكان سايكو" },
+  "Bastardos Inglórios": { de: "Inglourious Basterds", en: "Inglourious Basterds", it: "Bastardi senza gloria", pl: "Bękarty wojny", tr: "Soysuzlar Çetesi", ar: "أوغاد مجهولون" },
+  "Clube da Luta": { de: "Fight Club", en: "Fight Club", it: "Fight Club", pl: "Podziemny krąg", tr: "Dövüş Kulübü", ar: "نادي القتال" },
+  "Jujutsu Kaisen": { de: "Jujutsu Kaisen", en: "Jujutsu Kaisen", it: "Jujutsu Kaisen", pl: "Jujutsu Kaisen", tr: "Jujutsu Kaisen", ar: "Jujutsu Kaisen" },
+  VisionQuest: { de: "VisionQuest", en: "VisionQuest", it: "VisionQuest", pl: "VisionQuest", tr: "VisionQuest", ar: "VisionQuest" },
+  "Breaking Bad": { de: "Breaking Bad", en: "Breaking Bad", it: "Breaking Bad", pl: "Breaking Bad", tr: "Breaking Bad", ar: "Breaking Bad" },
+  "O Justiceiro": { de: "Der Punisher", en: "The Punisher", it: "The Punisher", pl: "Punisher", tr: "The Punisher", ar: "المعاقب" },
+};
+
+const walkingDeadDescriptions = {
+  de: "Basierend auf dem Comic von Robert Kirkman erzählt diese packende und eindringliche Dramaserie vom Leben in den postapokalyptischen Vereinigten Staaten. Eine Gruppe Überlebender unter der Führung des Polizisten Rick Grimes ist auf der Suche nach einem sicheren Zufluchtsort fernab der Untoten.",
+  en: "Based on the comic book written by Robert Kirkman, this powerful, visceral drama depicts life in a post-apocalyptic United States. A group of survivors, led by police officer Rick Grimes, keeps traveling in search of a safe home far from the undead.",
+  it: "Basato sul fumetto scritto da Robert Kirkman, questo dramma intenso e viscerale racconta la vita negli Stati Uniti dopo l'apocalisse. Un gruppo di sopravvissuti, guidato dall'agente di polizia Rick Grimes, viaggia alla ricerca di un rifugio sicuro lontano dai morti viventi.",
+  pl: "Ten mocny i poruszający dramat, oparty na komiksie Roberta Kirkmana, przedstawia życie w postapokaliptycznych Stanach Zjednoczonych. Grupa ocalałych, prowadzona przez policjanta Ricka Grimesa, wyrusza w drogę w poszukiwaniu bezpiecznego schronienia z dala od żywych trupów.",
+  tr: "Robert Kirkman'ın yazdığı çizgi romandan uyarlanan bu çarpıcı ve sarsıcı dram, kıyamet sonrası Amerika Birleşik Devletleri'ndeki yaşamı anlatıyor. Polis memuru Rick Grimes'ın liderliğindeki bir grup hayatta kalan, aylaklardan uzakta güvenli bir yuva aramak için yolculuğunu sürdürüyor.",
+  ar: "تستند هذه الدراما القوية والمؤثرة إلى القصص المصورة التي كتبها روبرت كيركمان، وتصور الحياة في الولايات المتحدة بعد نهاية العالم. تواصل مجموعة من الناجين، بقيادة ضابط الشرطة ريك غرايمز، رحلتها بحثًا عن ملاذ آمن بعيدًا عن الموتى الأحياء.",
+};
+
+export const getContentTitle = (content, language) =>
+  contentTitles[content.title]?.[language] || content.title;
+
 export const getContentDescription = (content, language) =>
-  movieDescriptions[content.title]?.[language] || content.description;
+  movieDescriptions[content.title]?.[language]
+  || (content.title === "The Walking Dead" ? walkingDeadDescriptions[language] : null)
+  || content.description;
 
 export const translations = {
   pt: {
