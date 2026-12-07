@@ -46,6 +46,19 @@ Data: 7 de dezembro de 2026
 
 > Faltou o título e a descrição do The Walking Dead em home, na página inicial, ela não muda independente de que lingua é escolhida, faça mudar, e também mude os títulos que estão em home, sempre comente nas commits, em um log, falando detalhadamente o que foi mudado toda vez, e agora, faça uma segunda log de recomendações para melhorar o site, e também continue mostrando os prompts que foram usados para gerar cada funcionalidade do site que foi adicionada agora.
 
+## Atualização: Alinhamento dos Botões da Minha Lista
+
+Data: 7 de dezembro de 2026
+
+- Causa encontrada: os botões circulares dos cards e da ficha não definiam alinhamento explícito do conteúdo; o botão da ficha também herdava padding horizontal do estilo geral. Isso deslocava visualmente os símbolos `+`/`✓`.
+- Aplicado grid com centralização nos eixos, `padding: 0`, `line-height: 1` e `box-sizing: border-box` aos botões circulares dos cards e da ficha.
+- Separado o símbolo do texto do botão de destaque em elementos próprios; ambos ficam alinhados pelo centro vertical.
+- Medição no navegador: conteúdo dos três controles ficou centralizado, com diferença máxima observada de 0,5 px entre centros.
+
+### Prompt Original desta Correção
+
+> Todas as interfaces que utilizam o "+" para adicionar a "Minha lista" estão descentralizados, concerte isso.
+
 ## Prompt Original
 
 > Como um desenvolvedor de sites profissional, programador experiente, coloque um botão nas configurações que muda o idioma do site inteiro, incluindo as legendas de cada filme, com as opções Alemão, Inglês, Italiano, Polonês, Turco, Árabe.

@@ -229,7 +229,7 @@ function App() {
                     <h1>{getContentTitle(featured, language)}</h1>
                     <div className="meta"><strong>{featured.year}</strong><span>{featured.rating}</span><span>{featured.duration}</span></div>
                     <p>{getContentDescription(featured, language)}</p>
-                    <div className="actions"><button className="play" onClick={() => setSelected(featured)}>▶ {t("watch")}</button><button className="add" onClick={() => toggleList(featured)}>＋ {t("addList")}</button></div>
+                    <div className="actions"><button className="play" onClick={() => setSelected(featured)}>▶ {t("watch")}</button><button className="add" onClick={() => toggleList(featured)}><span className="add-icon" aria-hidden="true">＋</span><span>{t("addList")}</span></button></div>
                   </div>
                 </section>
                 <Section title="popular" destination="popular" items={contents.slice(0, 6)} />
