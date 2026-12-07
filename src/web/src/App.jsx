@@ -17,6 +17,7 @@ function App() {
   const [active, setActive] = useState("home");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [catalogRetry, setCatalogRetry] = useState(0);
   const [myList, setMyList] = useState([]);
   const [sessionUser, setSessionUser] = useState(() => JSON.parse(localStorage.getItem("fulu-user") || "null"));
   const [authOpen, setAuthOpen] = useState(false);
@@ -47,19 +48,24 @@ function App() {
   }, [subtitleLanguage]);
 
   useEffect(() => {
+    let cancelled = false;
     const load = async () => {
+      setLoading(true);
+      setError("");
       try {
         const response = await fetch(`${API_URL}/content?limit=100`);
         if (!response.ok) throw new Error("catalogError");
-        setContents(await response.json());
+        const catalog = await response.json();
+        if (!cancelled) setContents(catalog);
       } catch {
-        setError("catalogError");
+        if (!cancelled) setError("catalogError");
       } finally {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       }
     };
     load();
-  }, []);
+    return () => { cancelled = true; };
+  }, [catalogRetry]);
 
   useEffect(() => {
     const restoreSession = async () => {
@@ -207,7 +213,7 @@ function App() {
         </header>
 
         {loading && <div className="status">{t("loadingCatalog")}</div>}
-        {error && <div className="status error">{t(error)}. {t("apiError")}</div>}
+        {error && <div className="status error"><div className="status-message"><span>{t(error)}. {t("apiError")}</span><button className="retry-button" onClick={() => setCatalogRetry((attempt) => attempt + 1)}>{t("retry")}</button></div></div>}
 
         {!loading && !error && (
           <>

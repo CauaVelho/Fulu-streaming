@@ -19,6 +19,9 @@ main { margin-left: 230px; min-height: 100vh; }
 .profile img { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; }
 .status { height: 70vh; display:grid; place-items:center; color:#aaa; padding-top:72px; }
 .status.error { color:#f99; }
+.status-message { display:grid;justify-items:center;gap:14px;max-width:min(520px,90vw);padding:20px;text-align:center; }
+.retry-button { height:42px;padding:0 18px;border:1px solid rgba(255,255,255,.2);border-radius:8px;background:#8fdc42;color:#10130b;font-weight:700;cursor:pointer; }
+.retry-button:hover { background:#a5e765; }
 .hero { height: 620px; background-size: cover; background-position: center 25%; display: flex; align-items: center; }
 .hero-content { width: 52%; margin-left: 4.5%; padding-top: 35px; text-shadow: 0 2px 12px rgba(0,0,0,.5); }
 .original { color:#9cda55; font-size:12px; text-transform:uppercase; letter-spacing:3px; font-weight:800; }

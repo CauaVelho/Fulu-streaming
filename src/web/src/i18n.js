@@ -111,7 +111,7 @@ export const translations = {
     account: "Conta Fulu", item: "item", items: "itens", inMyList: "em Minha Lista", logout: "Sair da conta", login: "Entrar",
     createAccount: "Criar conta", username: "Nome de usuário", password: "Senha", choosePhoto: "Escolha sua foto", guest: "Visitante",
     settingsTitle: "Preferências", siteLanguage: "Idioma do site", subtitleLanguage: "Idioma preferido das legendas",
-    subtitleHelp: "A preferência será usada quando houver uma faixa de legenda disponível para o título.", close: "Fechar",
+    subtitleHelp: "A preferência será usada quando houver uma faixa de legenda disponível para o título.", retry: "Tentar novamente", close: "Fechar",
   },
   de: {
     home: "Startseite", movies: "Filme", series: "Serien", channels: "Kanäle", myList: "Meine Liste", user: "Benutzer",
@@ -122,7 +122,7 @@ export const translations = {
     account: "Fulu-Konto", item: "Titel", items: "Titel", inMyList: "in meiner Liste", logout: "Abmelden", login: "Anmelden",
     createAccount: "Konto erstellen", username: "Benutzername", password: "Passwort", choosePhoto: "Profilbild auswählen", guest: "Gast",
     settingsTitle: "Einstellungen", siteLanguage: "Website-Sprache", subtitleLanguage: "Bevorzugte Untertitelsprache",
-    subtitleHelp: "Diese Einstellung wird verwendet, wenn für den Titel Untertitel verfügbar sind.", close: "Schließen",
+    subtitleHelp: "Diese Einstellung wird verwendet, wenn für den Titel Untertitel verfügbar sind.", retry: "Erneut versuchen", close: "Schließen",
   },
   en: {
     home: "Home", movies: "Movies", series: "Series", channels: "Channels", myList: "My List", user: "User",
@@ -133,7 +133,7 @@ export const translations = {
     account: "Fulu account", item: "item", items: "items", inMyList: "in My List", logout: "Sign out", login: "Sign in",
     createAccount: "Create account", username: "Username", password: "Password", choosePhoto: "Choose your picture", guest: "Guest",
     settingsTitle: "Preferences", siteLanguage: "Site language", subtitleLanguage: "Preferred subtitle language",
-    subtitleHelp: "This preference will be used when a subtitle track is available for the title.", close: "Close",
+    subtitleHelp: "This preference will be used when a subtitle track is available for the title.", retry: "Try again", close: "Close",
   },
   it: {
     home: "Home", movies: "Film", series: "Serie", channels: "Canali", myList: "La mia lista", user: "Utente",
@@ -144,7 +144,7 @@ export const translations = {
     account: "Account Fulu", item: "elemento", items: "elementi", inMyList: "nella mia lista", logout: "Esci dall'account", login: "Accedi",
     createAccount: "Crea account", username: "Nome utente", password: "Password", choosePhoto: "Scegli la tua foto", guest: "Ospite",
     settingsTitle: "Preferenze", siteLanguage: "Lingua del sito", subtitleLanguage: "Lingua preferita dei sottotitoli",
-    subtitleHelp: "La preferenza verrà usata quando è disponibile una traccia di sottotitoli per il titolo.", close: "Chiudi",
+    subtitleHelp: "La preferenza verrà usata quando è disponibile una traccia di sottotitoli per il titolo.", retry: "Riprova", close: "Chiudi",
   },
   pl: {
     home: "Strona główna", movies: "Filmy", series: "Seriale", channels: "Kanały", myList: "Moja lista", user: "Użytkownik",
@@ -155,7 +155,7 @@ export const translations = {
     account: "Konto Fulu", item: "pozycja", items: "pozycji", inMyList: "na mojej liście", logout: "Wyloguj się", login: "Zaloguj się",
     createAccount: "Utwórz konto", username: "Nazwa użytkownika", password: "Hasło", choosePhoto: "Wybierz zdjęcie", guest: "Gość",
     settingsTitle: "Preferencje", siteLanguage: "Język strony", subtitleLanguage: "Preferowany język napisów",
-    subtitleHelp: "To ustawienie będzie używane, gdy dla danego tytułu będą dostępne napisy.", close: "Zamknij",
+    subtitleHelp: "To ustawienie będzie używane, gdy dla danego tytułu będą dostępne napisy.", retry: "Spróbuj ponownie", close: "Zamknij",
   },
   tr: {
     home: "Ana Sayfa", movies: "Filmler", series: "Diziler", channels: "Kanallar", myList: "Listem", user: "Kullanıcı",
@@ -166,7 +166,7 @@ export const translations = {
     account: "Fulu hesabı", item: "öğe", items: "öğe", inMyList: "Listem'de", logout: "Çıkış yap", login: "Giriş yap",
     createAccount: "Hesap oluştur", username: "Kullanıcı adı", password: "Şifre", choosePhoto: "Fotoğrafını seç", guest: "Misafir",
     settingsTitle: "Tercihler", siteLanguage: "Site dili", subtitleLanguage: "Tercih edilen altyazı dili",
-    subtitleHelp: "Bu tercih, içerik için altyazı parçası mevcut olduğunda kullanılır.", close: "Kapat",
+    subtitleHelp: "Bu tercih, içerik için altyazı parçası mevcut olduğunda kullanılır.", retry: "Tekrar dene", close: "Kapat",
   },
   ar: {
     home: "الرئيسية", movies: "أفلام", series: "مسلسلات", channels: "قنوات", myList: "قائمتي", user: "المستخدم",
@@ -177,6 +177,6 @@ export const translations = {
     account: "حساب Fulu", item: "عنصر", items: "عناصر", inMyList: "في قائمتي", logout: "تسجيل الخروج", login: "تسجيل الدخول",
     createAccount: "إنشاء حساب", username: "اسم المستخدم", password: "كلمة المرور", choosePhoto: "اختر صورتك", guest: "زائر",
     settingsTitle: "التفضيلات", siteLanguage: "لغة الموقع", subtitleLanguage: "لغة الترجمة المفضلة",
-    subtitleHelp: "سيُستخدم هذا التفضيل عند توفر مسار ترجمة لهذا العنوان.", close: "إغلاق",
+    subtitleHelp: "سيُستخدم هذا التفضيل عند توفر مسار ترجمة لهذا العنوان.", retry: "إعادة المحاولة", close: "إغلاق",
   },
 };

@@ -59,6 +59,20 @@ Data: 7 de dezembro de 2026
 
 > Todas as interfaces que utilizam o "+" para adicionar a "Minha lista" estão descentralizados, concerte isso.
 
+## Atualização: Recuperação após Falha da API
+
+Data: 7 de dezembro de 2026
+
+- Bug observado: a chamada inicial do catálogo falhou com `ERR_CONNECTION_REFUSED`; a home manteve a mensagem de erro e não oferecia uma nova tentativa sem recarregar a página.
+- A causa de encerramento da instância anterior não pôde ser determinada pelos logs disponíveis. A API foi iniciada novamente com `npm run dev`; `/api/health` e `/api/content?limit=1` responderam HTTP 200, com banco conectado.
+- Adicionado o botão “Tentar novamente”, traduzido nos sete idiomas, que refaz a chamada do catálogo e limpa o erro ao recuperar com sucesso.
+- A carga agora sinaliza o estado de carregamento em cada tentativa e ignora resultados de requisições canceladas durante nova tentativa ou desmontagem.
+- Teste no navegador: duas respostas 503 simuladas mostraram o erro; a terceira solicitação, acionada pelo botão, carregou The Walking Dead e removeu a mensagem sem recarregar.
+
+### Prompt Original desta Correção
+
+> Tem bugs, o API parou de funcionar, concerte e continue documentando os bugs como esse em um novo commit.
+
 ## Prompt Original
 
 > Como um desenvolvedor de sites profissional, programador experiente, coloque um botão nas configurações que muda o idioma do site inteiro, incluindo as legendas de cada filme, com as opções Alemão, Inglês, Italiano, Polonês, Turco, Árabe.
